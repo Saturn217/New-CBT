@@ -1,0 +1,146 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <style>
+        body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            background: #0a212e;
+            margin: 0px;
+            overflow: hidden;
+            animation: color-loop 18s infinite;
+        }
+
+        .waves {
+            position: relative;
+            top: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            left: 50%;
+            width: 25px;
+            height: 25px;
+            margin-left: -12px;
+            margin-top: -12px;
+            border-radius: 50%;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .wave() {
+            position: absolute;
+            background: white;
+            margin-left: -12px;
+            margin-top: -12px;
+            width: 50px;
+            height: 50px;
+            content: "";
+            display: block;
+            border-radius: 50%;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .waves:before {
+            .wave();
+            animation: wave-animate 3s infinite ease-out;
+        }
+
+        .waves:after {
+            .wave();
+            opacity: 0;
+            animation: wave-animate 3s 1.5s infinite ease-out;
+        }
+
+        @keyframes wave-animate {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+                transform-origin: center;
+            }
+
+            100% {
+                transform: scale(3);
+                opacity: 0;
+                transform-origin: center;
+            }
+        }
+
+        @keyframes color-loop {
+            0% {
+                background: #2cab5b;
+            }
+
+            25% {
+                background: #fabc03;
+            }
+
+            50% {
+                background: #ed4b40;
+            }
+
+            75% {
+                background: #4286f3;
+            }
+
+            100% {
+                background: #2cab5b;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <div class="waves">
+    </div>
+    <div class="container d-flex justify-content-center align-items-center vh-100">
+
+
+
+        <div class="card shadow-lg p-5 text-center" style="max-width: 700px; width: 100%;">
+
+            <div class="d-flex justify-content-center mb-0">
+                <img src="./images (36).png" class="img-fluid"
+                    style="max-width: 250px; border: 1px solid blueviolet; height: 200px;" alt="Logo">
+            </div>
+
+            <h2 class="text-center  mb-3" style="color: blueviolet;">Eastern Centre</h2>
+            <h2 style="color: blue;" id="resultTitle"></h2>
+            <p id="resultScore" class="fw-bold"></p>
+            <p id="resultDate" class="fw-bold"></p>
+            <button class="btn btn-primary" id="logout">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        let currentExaminer = JSON.parse(localStorage.getItem("currentExaminerDetails"));
+        let results = JSON.parse(localStorage.getItem("examResults")) || [];
+
+        if (currentExaminer) {
+            let userResult = results.find(r => r.email === currentExaminer.email);
+
+            if (userResult) {
+                document.getElementById("resultTitle").innerText = `Hello ${userResult.fullname}, You have completed your Test, find the details below`;
+                document.getElementById("resultScore").innerText = "Score: " + userResult.score;
+                document.getElementById("resultDate").innerText = "Completed At: " + userResult.date;
+            } else {
+
+                window.location.href = "details.html";
+            }
+        }
+
+        document.getElementById("logout").addEventListener("click", () => {
+            localStorage.removeItem("currentExaminerDetails");
+            window.location.href = "login.html";
+        });
+    </script>
+
+</body>
+
+</html>

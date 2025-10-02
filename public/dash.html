@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Quiz App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            font-family: Arial, sans-serif;
+            color: #fff;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+
+            justify-content: space-between;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #343a40;
+            padding: 20px;
+            border-radius: 0 15px 15px 0;
+            color: white;
+        }
+
+        .sidebar h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-area {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .quiz-card {
+            background: #fff;
+            color: black;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.15);
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .options .option {
+            display: block;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .options .option:hover {
+            background: #e9ecef;
+        }
+
+        .options .option.selected {
+            background: #d6bbfc;
+            border: 2px solid blueviolet;
+            font-weight: bold;
+        }
+
+        .pagination-buttons {
+            margin-top: 20px;
+            border-radius: 10px;
+            border: 1px solid black;
+            padding: 10px;
+        }
+
+        .pagination-buttons button {
+            margin: 3px;
+            border-radius: 10px;
+        }
+
+        .numbers {
+            border-radius: 50%;
+            height: 45px;
+            width: 45px;
+            border: none;
+            color: #fff;
+        }
+
+        .numbers.active {
+            background-color: blueviolet !important;
+        }
+
+        .numbers.answered {
+            background-color: #28a745 !important;
+        }
+
+        .numbers.unanswered {
+            background-color: gray !important;
+        }
+
+        .btn.prev {
+            border-radius: 25px 5px 5px 25px;
+            border: 1px solid black;
+            background-color: blueviolet;
+            color: white;
+        }
+
+        .btn.next {
+            border-radius: 5px 25px 25px 5px;
+            border: 1px solid black;
+            background-color: blueviolet;
+            color: white;
+        }
+
+        .submit-section {
+            margin-top: 15px;
+        }
+
+        /* 📱 Responsive Design for Mobile */
+        @media (max-width: 768px) {
+            .dashboard {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .sidebar,
+            .quiz-area,
+            .timer-panel {
+                width: 100% !important;
+                border-radius: 0;
+                /* remove side rounding for stacked layout */
+                margin-bottom: 15px;
+            }
+
+            .quiz-card {
+                padding: 20px;
+            }
+
+            .options .option {
+                font-size: 14px;
+                padding: 8px;
+            }
+
+            .numbers {
+                height: 35px;
+                width: 35px;
+                font-size: 14px;
+            }
+
+            #examTimer {
+                font-size: 22px !important;
+            }
+
+            .btn.prev,
+            .btn.next {
+                font-size: 14px;
+                padding: 5px 10px;
+            }
+
+            .submit-section button {
+                font-size: 16px;
+                padding: 10px;
+            }
+        }
+
+        
+        @media (max-width: 768px) {
+            .options {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+               
+            }
+
+            .options .option {
+                background-color: #f8f9fa;
+                /* light background */
+                border: 1px solid #dee2e6;
+                border-radius: 8px;
+                padding: 12px;
+                font-size: 16px;
+                text-align: center;
+                cursor: pointer;
+                transition: all 0.2s ease-in-out;
+            }
+
+            .options .option:hover {
+                background-color: #e9ecef;
+            }
+
+            .options .option.selected {
+                background-color: #007bff;
+                
+                color: #fff;
+                border-color: #007bff;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h3>User Details</h3>
+            <p><b>Fullname:</b> <span id="userName"></span></p>
+            <p><b>Matric No:</b> <span id="userMatric"></span></p>
+            <p><b>Email:</b> <span id="userEmail"></span></p>
+        </div>
+
+      
+        <div class="quiz-area">
+            <div class="quiz-card">
+                <div id="data"></div>
+                <div id="pagination" class="pagination-buttons"></div>
+                <div class="submit-section">
+                    <button id="submitBtn" class="btn btn-success w-100" onclick="submitQuiz()">Submit</button>
+                </div>
+            </div>
+        </div>
+
+
+
+       
+        <div class="timer-panel"
+            style="width: 250px; background: #343a40; padding: 20px; border-radius: 15px 0 0 15px; color: white; text-align: center;">
+            <h3>Time Left</h3>
+            <p id="examTimer" style="font-size: 28px; font-weight: bold; color: red;">15:00</p>
+        </div>
+
+    </div>
+
+   
+    <div class="modal fade" id="confirmSubmit" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content p-3 text-center">
+                <p class="mb-3" style="color: red;">Submit exam? You cannot retake once submitted.</p>
+                <button class="btn btn-danger me-2" id="confirmYes" data-bs-dismiss="modal">Yes</button>
+                <button class="btn btn-secondary " data-bs-dismiss="modal" style="margin-top: 10px;">No</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script>
+        // Load current examiner
+        let currentExaminer = JSON.parse(localStorage.getItem("currentExaminerDetails"));
+        if (!currentExaminer) {
+            window.location.href = "login.html"; // redirect if no user
+        }
+
+        // Show details on sidebar
+        document.getElementById("userName").innerText = currentExaminer.fullname || "";
+        document.getElementById("userMatric").innerText = currentExaminer.matricNumber || "";
+        document.getElementById("userEmail").innerText = currentExaminer.email || "";
+
+        // Questions
+        const questions = [
+            { question: "What is the largest planet in our solar system?", options: ["Earth", "Mars", "Jupiter", "Saturn"], answer: "Jupiter" },
+            { question: "What is the chemical symbol for water?", options: ["O2", "H2O", "CO2", "HO"], answer: "H2O" },
+            { question: "Who painted the Mona Lisa?", options: ["Leonardo da Vinci", "Pablo Picasso", "Vincent van Gogh", "Michelangelo"], answer: "Leonardo da Vinci" },
+            { question: "What is the capital of Japan?", options: ["Seoul", "Beijing", "Tokyo", "Bangkok"], answer: "Tokyo" },
+            { question: "How many continents are there on Earth?", options: ["5", "6", "7", "8"], answer: "7" },
+            { question: "What is the square root of 64?", options: ["6", "7", "8", "9"], answer: "8" },
+            { question: "Which gas do humans need to breathe to survive?", options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"], answer: "Oxygen" },
+            { question: "Which ocean is the largest?", options: ["Atlantic", "Indian", "Arctic", "Pacific"], answer: "Pacific" },
+            { question: "What is 15 ÷ 3?", options: ["3", "4", "5", "6"], answer: "5" },
+            { question: "Who was the first President of the United States?", options: ["Abraham Lincoln", "George Washington", "Thomas Jefferson", "John Adams"], answer: "George Washington" },
+            { question: "What is the fastest land animal?", options: ["Cheetah", "Lion", "Horse", "Leopard"], answer: "Cheetah" },
+            { question: "Which language is the most spoken worldwide?", options: ["English", "Mandarin Chinese", "Spanish", "Hindi"], answer: "Mandarin Chinese" },
+            { question: "What is the freezing point of water in Celsius?", options: ["0", "32", "100", "-10"], answer: "0" },
+            { question: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Mercury", "Neptune"], answer: "Mars" },
+            { question: "How many players are there in a football (soccer) team?", options: ["9", "10", "11", "12"], answer: "11" },
+            { question: "What is the longest river in the world?", options: ["Amazon", "Nile", "Yangtze", "Mississippi"], answer: "Nile" },
+            { question: "Which element has the chemical symbol 'Au'?", options: ["Silver", "Gold", "Iron", "Copper"], answer: "Gold" },
+            { question: "What is 12 × 12?", options: ["124", "144", "122", "132"], answer: "144" },
+            { question: "Who developed the theory of relativity?", options: ["Isaac Newton", "Albert Einstein", "Galileo Galilei", "Nikola Tesla"], answer: "Albert Einstein" },
+            { question: "Which country is famous for the Eiffel Tower?", options: ["Italy", "France", "Germany", "Spain"], answer: "France" }
+        ];
+
+        let currentPage = 1;
+        const questionsPerPage = 1;
+        let userAnswers = {};
+        let examTaken = JSON.parse(localStorage.getItem("examTaken")) || false;
+        let examResults = JSON.parse(localStorage.getItem("examResults")) || [];
+
+        // If exam is already taken
+        if (examTaken) {
+            showResultPage(examResults[examResults.length - 1]);
+        } else {
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const start = (currentPage - 1) * questionsPerPage;
+            const questionObj = questions[start];
+
+            const letters = ["A", "B", "C", "D"];
+            let optionsHTML = "";
+            questionObj.options.forEach((opt, index) => {
+                const selected = userAnswers[start] === opt ? "selected" : "";
+                optionsHTML += `
+          <div class="option ${selected}" onclick="selectAnswer(${start}, '${opt}', this)">
+            <b>${letters[index]}.</b> ${opt}
+          </div>`;
+            });
+
+            document.getElementById("data").innerHTML = `
+        <h2>Q${start + 1}. ${questionObj.question}</h2>
+        <div class="options">${optionsHTML}</div>
+      `;
+
+            setupPagination();
+        }
+
+        function selectAnswer(index, option, element) {
+            userAnswers[index] = option;
+            document.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
+            element.classList.add("selected");
+            setupPagination();
+        }
+
+        function setupPagination() {
+            const pageCount = Math.ceil(questions.length / questionsPerPage);
+            let paginationHTML = `<button class="btn prev" onclick="prevPage()">Prev</button>`;
+
+            for (let i = 1; i <= pageCount; i++) {
+                let statusClass = "unanswered";
+                if (userAnswers[i - 1]) {
+                    statusClass = "answered";
+                }
+                if (i === currentPage) {
+                    statusClass = "active";
+                }
+                paginationHTML += `<button class="numbers ${statusClass}" onclick="goToPage(${i})">${i}</button>`;
+            }
+
+            paginationHTML += `<button class="btn next" onclick="nextPage()">Next</button>`;
+            document.getElementById("pagination").innerHTML = paginationHTML;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            displayQuestion();
+        }
+
+        // next 
+        function nextPage() {
+            const pageCount = Math.ceil(questions.length / questionsPerPage);
+            if (currentPage < pageCount) {
+                currentPage++;
+                displayQuestion();
+            }
+        }
+        // prev
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                displayQuestion();
+            }
+        }
+
+        // Modal 
+        let confirmModal;
+        document.addEventListener("DOMContentLoaded", () => {
+            confirmModal = new bootstrap.Modal(document.getElementById("confirmSubmit"));
+            document.getElementById("confirmYes").addEventListener("click", finalizeSubmitQuiz);
+        });
+
+        function submitQuiz() {
+            confirmModal.show(); 
+        }
+
+        function finalizeSubmitQuiz() {
+            let score = 0;
+            questions.forEach((q, i) => {
+                if (userAnswers[i] === q.answer) {
+                    score++;
+                }
+            });
+
+            const result = {
+                fullname: currentExaminer.fullname,
+                matricNumber: currentExaminer.matricNumber,
+                email: currentExaminer.email,
+                score: score,
+                total: questions.length,
+                date: new Date().toLocaleString()
+            };
+
+            examResults.push(result);
+            localStorage.setItem("examResults", JSON.stringify(examResults));
+            localStorage.setItem("examTaken", true);
+
+            showResultPage(result);
+        }
+
+        function showResultPage(result) {
+            document.getElementById("data").innerHTML = `
+        <h2>Hello ${result.fullname},</h2>
+        <p>You scored <b>${result.score}</b> out of <b>${result.total}</b></p>
+        <p>Date: ${result.date}</p>
+        <button onclick="logout()" class="btn btn-danger mt-3">Logout</button>
+      `;
+            document.getElementById("pagination").style.display = "none";
+            document.getElementById("submitBtn").style.display = "none";
+            document.getElementById("examTimer").style.display = "none";
+            clearInterval(timerInterval);
+        }
+
+        function logout() {
+            localStorage.removeItem("currentExaminerDetails");
+            localStorage.removeItem("examTaken");
+            window.location.href = "login.html";
+        }
+
+
+       
+        function startTimer() {
+            const examDuration = 15 * 60 * 1000; 
+            const startTime = localStorage.getItem("examStartTime");
+
+            if (!startTime) {
+                alert("No exam start time found. Redirecting...");
+                window.location.href = "details.html";
+                return;
+            }
+
+            const endTime = parseInt(startTime) + examDuration;
+
+            const timerInterval = setInterval(() => {
+                const now = Date.now();
+                const timeLeft = endTime - now;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById("examTimer").innerHTML = "00:00";
+                    finalizeSubmitQuiz(); // auto-submit when time runs out
+                } else {
+                    const minutes = Math.floor(timeLeft / 1000 / 60);
+                    const seconds = Math.floor((timeLeft / 1000) % 60);
+                    document.getElementById("examTimer").innerHTML =
+                        `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+                }
+            }, 1000);
+        }
+
+        // Start timer once the page loads
+        window.onload = startTimer;
+
+
+    </script>
+</body>
+
+</html>

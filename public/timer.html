@@ -1,0 +1,168 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .bigdiv {
+            margin: auto;
+            background-color: whitesmoke;
+            max-width: 700px;
+            height: 300px;
+            /* max-height: 00px; */
+        }
+
+        label {
+            font-weight: bolder;
+            color: brown;
+            font-size: 20px;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+            margin: auto;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .btn {
+            display: flex;
+            gap: 20px;
+            margin: auto;
+            justify-content: center;
+            margin-top: 40px;
+
+        }
+        button{
+            padding: 10px 20px;
+            border: 1px solid white;
+            cursor: pointer;
+            font-weight: bolder;
+            font-size: 20px;
+        }
+        .start{
+            background-color: green;
+            color: white;
+        }
+        .stop{
+            background-color: red;
+            color: white;
+        }
+        .reset{
+            background-color: aqua;
+            color: black;
+        }
+        .myin{
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .col{
+            font-size: 20px;
+            font-weight: bolder;
+        }
+    </style>
+</head>
+
+
+<body>
+    <div class="bigdiv">
+      
+
+        <div class="row">
+            <div class="col number-box" id="displayMinutes">00m</div>
+            <div class="col number-box" id="displaySeconds">00s</div>
+            <div class="col number-box" id="displayMilliseconds">000ms</div>
+
+        </div>
+
+        <div class="btn">
+            <button onclick="startCounter()" class="start">Start</button>
+            <button onclick="stopCounter()" class=" stop">Stop</button>
+            <button onclick="reset()" class="reset">reset</button>
+        </div>
+    </div>
+    <script>
+        let displayHours = document.getElementById("displayHours");
+        let displayMinutes = document.getElementById("displayMinutes");
+        let displaySeconds = document.getElementById("displaySeconds");
+        let displayMilliseconds = document.getElementById("displayMilliseconds");
+        
+
+        let timer;
+        let hours, minutes, seconds, milliseconds;
+
+        // let [hours, minutes, seconds, milliseconds] = [0, 0, 0, 0,]
+
+        const startCounter = () => {
+
+           
+            minutes = document.getElementById("tmin")
+            seconds = document.getElementById("tsec")
+            milliseconds = document.getElementById("tms")
+
+            timer = setInterval(() => {
+                milliseconds -= 10
+
+                if (milliseconds > 0) {
+                    milliseconds -= 10
+
+                }
+
+                else if (seconds > 0) {
+                    seconds--
+                    milliseconds = 990
+                }
+
+                else if (minutes > 0) {
+                    minutes--
+                    seconds = 59
+                }
+
+                
+
+               
+                let m = minutes < 10 ? "0" + minutes + "m" : minutes + "m"
+                let s = seconds < 10 ? "0" + seconds + "s" : seconds + "s"
+                let ms = milliseconds < 10 ? "0" + milliseconds + "ms" : milliseconds + "ms"
+
+                displayMinutes.innerHTML = m
+                displaySeconds.innerHTML = s
+                displayMilliseconds.innerHTML = ms
+
+
+
+            }, 10)
+
+           
+            //  document.getElementById("tmin") = ""
+            //  document.getElementById("tsec").value = ""
+            //   document.getElementById("tms").value =""
+
+        }
+
+        const stopCounter = () => {
+            clearInterval(timer)
+        }
+
+        const reset = () => {
+            displayHours.innerHTML = "00h"
+            displayMinutes.innerHTML = "00m"
+            displaySeconds.innerHTML = "00s"
+            displayMilliseconds.innerHTML = "000ms"
+
+            stopCounter()
+
+        }
+
+
+
+    </script>
+
+
+
+</body>
+
+</html>
